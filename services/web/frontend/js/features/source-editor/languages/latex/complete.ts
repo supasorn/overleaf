@@ -202,7 +202,10 @@ export const bibKeyArgumentCompletionSource: CompletionSource =
         from,
         validFor,
         options: completions.references.filter(
-          item => !existingKeys.includes(item.label)
+          item =>
+            !existingKeys.includes(
+              typeof item.apply === 'string' ? item.apply : item.label
+            )
         ),
       }
     }

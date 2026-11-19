@@ -25,6 +25,7 @@ import type { ReferenceIndexer } from '../references/reference-indexer'
 import { AdvancedReferenceSearchResult } from '@/features/ide-react/references/types'
 import clientId from '@/utils/client-id'
 import { sendMBOnce } from '@/infrastructure/event-tracking'
+import { setReferenceDetails } from '@/features/ide-react/references/reference-details'
 
 export const ReferencesContext = createContext<
   | {
@@ -86,6 +87,22 @@ export const ReferencesProvider: FC<React.PropsWithChildren> = ({
 
       const indexer = await indexerRef.current
       const keys = await indexer.updateFromSnapshot(projectSnapshot, { signal })
+      if (signal.aborted) {
+        return
+      }
+      // Load author/title/year for each key so \cite{} autocomplete can
+      // fuzzy-search them. An empty query returns every entry.
+      try {
+        const result = await Promise.race([
+          indexer.search(''),
+          new Promise<null>(resolve => window.setTimeout(() => resolve(null), 3000)),
+        ])
+        if (result) {
+          setReferenceDetails(result.hits.map(hit => hit._source))
+        }
+      } catch (error) {
+        debugConsole.error(error)
+      }
       if (signal.aborted) {
         return
       }
