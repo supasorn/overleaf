@@ -36,6 +36,9 @@ bin/docker-compose config >/dev/null || { cp -a "$OVR.bak-$STAMP" "$OVR"; echo "
 bin/up -d
 
 for i in $(seq 1 60); do curl -fs -m 3 http://localhost/status >/dev/null && break; sleep 5; done
+echo "== Refreshing TeX formats in the persistent texmf-var mount"
+bash "$HERE/refresh-texlive.sh" sharelatex || echo "WARNING: TeX refresh/test failed; see above"
+
 echo "== Verification"
 docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}'
 curl -s -m 5 http://localhost/status; echo
