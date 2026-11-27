@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build overleaf-cep-cite:6.3.0-ext-v5.1 (CE+ + full TeX Live + cite title/author search)
-# and switch the Toolkit to it.   Usage: sudo bash ~/overleaf-cite-search/build-and-switch.sh
+# and switch the Toolkit to it.   Usage: sudo bash vll-deploy/build-and-switch.sh
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
